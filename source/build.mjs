@@ -283,7 +283,7 @@ fs.appendFileSync(path.join(out,'style.css'),`.fact-box{background:#eaf3f8;borde
 fs.appendFileSync(path.join(out,'style.css'),`.product-type-cover,.product-detail-cover{background:linear-gradient(140deg,#e5f0f7,#d7e4eb);color:#174a70;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px}.product-type-cover{min-height:205px}.product-detail-cover{min-height:310px;border-radius:16px;margin:34px 0 48px}.product-type-cover span,.product-detail-cover span{font-size:.88rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.product-type-cover strong{font-size:1.55rem;line-height:1.3;word-break:keep-all}.product-detail-cover strong{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;word-break:keep-all}.card .photo-price{color:#1b5e9c;font-size:1rem;margin-top:12px}.article .fact-box h2{margin:0 0 10px}.article .fact-box .fact-scope{margin:0}`);
 fs.appendFileSync(path.join(out,'style.css'),`.price-comparison{background:#eef5fa;border:1px solid #c7dce9;border-radius:18px;padding:24px 28px;margin:30px 0}.price-comparison h2{margin:0 0 18px;color:#1b5179}.price-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.price-columns>div{background:#fff;border-radius:12px;padding:17px 18px}.price-columns span{display:block;color:#526779;font-size:.9rem}.price-columns strong{display:block;font-size:1.55rem;color:#183c58;margin-top:6px}.article .price-comparison .price-result{font-size:1.23rem;font-weight:800;color:#086c54;margin:17px 0 8px}.article .price-comparison .price-higher{color:#a34d20}.article .price-comparison .price-small{font-size:.88rem;line-height:1.65;margin:0;color:#526779}.price-small a{color:#135e91;font-weight:700}@media(max-width:570px){.price-comparison{padding:20px 16px}.price-columns{grid-template-columns:1fr}}`);
 fs.appendFileSync(path.join(out,'style.css'),`.card .price-card-result{font-size:.88rem;color:#496072;margin-top:5px}`);
-write('robots.txt','User-agent: *\nAllow: /\nSitemap: https://px-monthly-guide-2026.zeromorow.chatgpt.site/sitemap.xml\n');
+write('robots.txt','User-agent: *\nAllow: /\nSitemap: https://pxguide.honglabai.com/sitemap.xml\n');
 for(const [oldSlug,newSlug] of [
   ['abib-heartleaf-daily-set','abib-heartleaf-daily'],
   ['beplain-serum-official','beplain-tightup-serum']
@@ -293,7 +293,7 @@ for(const [oldSlug,newSlug] of [
 }
 const paths=['/','/monthly/','/products/','/nearby/','/favorites/','/shopping/','/guides/','/about/','/contact/','/privacy/','/faq/',...monthlyRecords.map(m=>`/monthly/${m.month}/`),...posts.map(p=>`/guides/${p.slug}/`),...products.map(p=>`/products/${p.slug}/`)];
 const changedPages=new Map(posts.filter(p=>p.modifiedAt).map(p=>[`/guides/${p.slug}/`,p.modifiedAt]));
-write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${origin}${p}</loc>${changedPages.has(p)?`<lastmod>${changedPages.get(p)}</lastmod>`:''}</url>`).join('')}</urlset>`);
+write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>https://pxguide.honglabai.com${p}</loc>${changedPages.has(p)?`<lastmod>${changedPages.get(p)}</lastmod>`:''}</url>`).join('')}</urlset>`);
 console.log(`Built ${posts.length} guides and ${monthly.items.length} monthly deals.`);
 
 const minifyCss = css => css
