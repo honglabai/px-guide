@@ -1,5 +1,5 @@
 import {materialize,buildAssets} from './scripts/catalog-build.mjs';
-materialize();
+if(!process.argv.includes('--bootstrap'))materialize();
 import {storeMapLinks} from './px-finder.mjs';
 import { productCard as referenceProductCard, productGroup, productSubcategory, productLinkUrl, productImageAttributes } from './product-ui.mjs';
 import fs from 'node:fs';
@@ -158,7 +158,7 @@ function renderMonth(m,canonical){
  const label=m.month.replace('-','년 ')+'월',num=Number(m.month.slice(5));
  const content=m.items.length?`<div class="deal-grid monthly-product-grid">${m.items.map((i,index)=>monthlyCard(i,m.month).replace('data-category=',`data-order="${index}" data-price="${Number.isFinite(i.salePrice)?i.salePrice:''}" data-discount="${Number.isFinite(i.regularPrice)&&Number.isFinite(i.salePrice)?(i.regularPrice-i.salePrice)/i.regularPrice*100:''}" data-category=`)).join('')}</div>`:`<div class="empty"><h2>확정된 할인 품목이 없습니다</h2><p>행사 기간과 대상 매장을 확인할 수 있는 자료가 필요합니다.</p></div>`;
 
- return page(`${label} PX 할인 품목`,`${label}의 기존 PX가와 행사가를 비교하고 월별 게시물을 확인하세요.`,`${canonical==='/monthly/'?'':`<section class="pagehead"><h1>${esc(label)} 할인 품목</h1><a href="/monthly/">최신 할인 품목 보기</a></section>`}<section class="section">${m.month==='2026-11'?'<p>11월 안내 이미지에 기재된 가격입니다. 정확한 행사 기간과 적용 매장은 확인해 주세요.</p>':''}${m.items.length?sortControls('monthly-sort'):''}${content}${archiveList(m.month)}</section>${monthlySortScript}`,canonical);
+ return page(`${label} PX 할인 품목`,`${label}의 기존 PX가와 행사가를 비교하고 월별 게시물을 확인하세요.`,`${canonical==='/monthly/'?'':`<section class="pagehead"><h1>${esc(label)} 할인 품목</h1><a href="/monthly/">최신 할인 품목 보기</a></section>`}<section class="section">${m.month==='2026-12'?'<p>12월 안내 이미지에 기재된 가격입니다. 정확한 행사 기간과 적용 매장은 확인해 주세요.</p>':m.month==='2026-11'?'<p>11월 안내 이미지에 기재된 가격입니다. 정확한 행사 기간과 적용 매장은 확인해 주세요.</p>':''}${m.items.length?sortControls('monthly-sort'):''}${content}${archiveList(m.month)}</section>${monthlySortScript}`,canonical);
 }
 for(const m of monthlyRecords)m.items.forEach(optimizeImage);
 for(const m of monthlyRecords)write(`monthly/${m.month}/index.html`,renderMonth(m,`/monthly/${m.month}/`));
@@ -216,7 +216,7 @@ ${homeFeatureBanner.replace('class="home-coupang-ad-link"','class="shuffle-slide
 </div></section>`;
 const homeCarouselScript='<script src="/carousel.js" defer></script><script src="/coupang-banner.js" type="module"></script>';
 write('index.html',page('PX 상품과 월별 할인 안내','이달의 할인 현황, PX 상품 소개와 구매 가이드를 한곳에서 확인하세요.',`<div class="home-shell">${homeShuffle}${productSearch}
-<section class="home-section home-deals" aria-labelledby="home-deals-title"><div class="home-section-heading"><div><span class="home-section-number">01 / MONTHLY OFFERS</span><h2 id="home-deals-title">${monthNumber}월 할인 상품</h2><p>첨부된 11월 안내 기준이며 행사 기간과 적용 매장은 확인이 필요합니다.</p></div><a href="/monthly/">월별 할인 전체 보기 →</a></div>${latestDeals.length?`<div class="home-deal-grid">${homeDealCards}</div>`:`<div class="home-deals-empty"><div><span class="home-deals-empty-badge">${esc(monthName)}</span><h3>확인된 할인 상품이 아직 없습니다</h3><p>이달의 행사 기간과 대상 매장이 확인되면 여기에 상품이 표시됩니다. 방문 전 매장 공지를 확인해 주세요.</p></div><a href="/monthly/">확인 기준 살펴보기 →</a></div>`}</section>
+<section class="home-section home-deals" aria-labelledby="home-deals-title"><div class="home-section-heading"><div><span class="home-section-number">01 / MONTHLY OFFERS</span><h2 id="home-deals-title">${monthNumber}월 할인 상품</h2><p>첨부된 ${monthNumber}월 안내 기준이며 행사 기간과 적용 매장은 확인이 필요합니다.</p></div><a href="/monthly/">월별 할인 전체 보기 →</a></div>${latestDeals.length?`<div class="home-deal-grid">${homeDealCards}</div>`:`<div class="home-deals-empty"><div><span class="home-deals-empty-badge">${esc(monthName)}</span><h3>확인된 할인 상품이 아직 없습니다</h3><p>이달의 행사 기간과 대상 매장이 확인되면 여기에 상품이 표시됩니다. 방문 전 매장 공지를 확인해 주세요.</p></div><a href="/monthly/">확인 기준 살펴보기 →</a></div>`}</section>
 <section class="home-section home-products" aria-labelledby="home-products-title"><div class="home-section-heading"><div><span class="home-section-number">02 / PRODUCT CATALOG</span><h2 id="home-products-title">상품 소개</h2><p>상품 사진과 기록된 가격을 보고 품목별로 살펴보세요.</p></div><a href="/products/">전체 상품 보기 →</a></div><div class="home-product-grid">${homeProducts.map(homeProductCard).join('')}</div></section>
 <aside class="home-coupang-ad" aria-label="PX 가이드 주요 기능 안내">${homeFeatureBanner}</aside></div>${homeCarouselScript}${homeCardsScript}`));
 const productTabs=`<div class="category-tabs" role="tablist" aria-label="상품 품목">${categories.map((c,i)=>`<button type="button" role="tab" id="tab-${i}" aria-controls="product-panel" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}" data-category="${esc(c)}">${esc(c)} <span>${c==='전체'?products.length:products.filter(p=>categoryFor(p)===c).length}</span></button>`).join('')}</div>`;
@@ -227,7 +227,7 @@ for(const product of products){
   const caption=/(?:첨부|블로그|제공된|추천표)/.test(product.imageNote||'')?'사진과 실제 상품의 규격·구성을 대조하세요.':product.imageNote||`${product.brand} 상품 페이지와 연결되는 상품 식별 이미지입니다. 실제 판매 구성은 별도로 확인하세요.`;
   const productVisual=product.imageRegion?`<figure class="article-figure official-figure">${scanPhoto(product)}<figcaption>${esc(caption)}</figcaption></figure>`:product.imageUrl?`<figure class="article-figure official-figure"><img ${productImageAttributes(product,{detail:true})} alt="${esc(product.brand)} ${esc(product.name)} 상품 사진" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${productFallback(product)}<figcaption>${esc(caption)}</figcaption></figure>`:`<figure class="article-figure official-figure">${productFallback(product)}<figcaption>이미지 확인 중</figcaption></figure>`;
   const priceComparison=product.category==='면세주류'?`<section class="price-comparison" aria-label="면세 가격 기록"><h2>면세 가격</h2><div class="price-columns"><div><span>면세가</span><strong>${won(product.pxPrice)}</strong></div></div><p class="price-small">${esc(product.scopeNote||'2026년 면세주류 가격표에 기재된 금액입니다. 실제 가격과 재고는 매장에서 확인하세요.')}</p></section>`:`<section class="price-comparison" data-price-slug="${esc(product.slug)}" data-price-px="${product.pxPrice}" aria-label="상품 가격 비교"><h2>가격 비교</h2><div class="price-columns"><div><span>PX가</span><strong>${won(product.pxPrice)}</strong></div><div><span>쿠팡가</span><strong data-price-value>${won(product.officialPrice)}</strong></div>${Number.isFinite(product.vatExemptPrice)?`<div><span>부가세 면제 가격</span><strong>${won(product.vatExemptPrice)}</strong></div>`:''}${Number.isFinite(product.pxPromotionPrice)?`<div><span>할인가</span><strong>${won(product.pxPromotionPrice)}</strong></div>`:''}</div>${product.category==='주류'&&!Number.isFinite(product.officialPrice)?'':`<p class="price-result" data-price-result></p>`}</section>`;
-  const productDeals=monthlyRecords.flatMap(m=>m.items.filter(i=>i.productSlug===product.slug).map(i=>({month:m.month,...i})));
+  const productDeals=monthly.items.filter(i=>i.productSlug===product.slug).map(i=>({month:monthly.month,...i}));
   const monthComparisons=productDeals.map(i=>`<section class="price-comparison"><h2>${esc(i.month.replace('-','년 '))}월 할인 기록</h2><div class="price-columns"><div><span>기존가</span><strong>${won(i.regularPrice)}</strong></div><div><span>할인가</span><strong>${won(i.salePrice)}</strong></div></div><p class="price-result">${esc(dealSavingLabel(i))}</p><p>행사 적용 여부와 기간은 방문할 매장에서 확인하세요.</p><a href="/monthly/${esc(i.month)}/">월별 할인 목록</a></section>`).join('');
   const detailSections=(product.details||[]).filter(([heading])=>!/(?:첨부표별 가격|자료|출처|일반가|가격표 기록)/.test(heading)).map(([heading,body])=>{
     if(/납품일/.test(heading))body='납품 일정과 재고는 방문할 매장에서 확인하세요.';
@@ -342,7 +342,7 @@ for(const name of ['shopping-share.js','shopping-share-model.js'])fs.copyFileSyn
 fs.copyFileSync('price/admin-ui.js',path.join(out,'price/admin-ui.js'));
 fs.mkdirSync('dist/server',{recursive:true});
 fs.mkdirSync('dist/.openai',{recursive:true});
-buildAssets();
+if(!process.argv.includes('--bootstrap'))buildAssets();
 await bundleWorker({entryPoints:['worker/index.js'],outfile:'dist/server/index.js',bundle:true,format:'esm',platform:'browser',target:'es2022'});
 fs.cpSync('price','dist/price',{recursive:true});
 fs.mkdirSync(path.join(out,'price'),{recursive:true});
