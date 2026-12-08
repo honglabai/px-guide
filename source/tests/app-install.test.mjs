@@ -36,7 +36,8 @@ function fixture({
   pathname = '/',
   search = '',
   standalone = false,
-  hasPrompt = false
+  hasPrompt = false,
+  userAgent = 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile'
 } = {}) {
   const button = new MockElement();
   const label = new MockElement();
@@ -78,7 +79,7 @@ function fixture({
     location,
     history,
     navigator: {
-      userAgent: 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile',
+      userAgent,
       standalone,
       share: async (obj) => { sharedUrls.push(obj.url); },
       serviceWorker: { register: async () => {} }
@@ -166,8 +167,21 @@ test('redirect landing with install=1 cleans URL and opens guide or prompt', asy
   assert.equal(f.guide.open, true);
 });
 
-test('installed standalone app shares pxguide.honglabai.com link', async () => {
+test('installed standalone app on Android opens Google Play Store link', async () => {
   const f = fixture({ hostname: 'pxguide.honglabai.com', standalone: true });
+  assert.equal(f.label.textContent, '앱 공유');
+  f.button.click();
+  await new Promise(r => setImmediate(r));
+  assert.equal(f.location.href, 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide');
+  assert.deepEqual(f.sharedUrls, []);
+});
+
+test('installed standalone app on non-Android shares pxguide.honglabai.com link', async () => {
+  const f = fixture({
+    hostname: 'pxguide.honglabai.com',
+    standalone: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile'
+  });
   assert.equal(f.label.textContent, '앱 공유');
   f.button.click();
   await new Promise(r => setImmediate(r));

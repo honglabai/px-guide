@@ -6,13 +6,19 @@
   if (!button || !label || !guide || !instructions) return;
   let installPrompt = null;
   const nativeView = /\bPXGuideNearby\/1\b/.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
   let installed = nativeView || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const targetHost = 'pxguide.honglabai.com';
   const appUrl = 'https://' + targetHost + '/';
+  const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide';
   const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
   const isTargetHost = location.hostname === targetHost;
 
   const shareApp = async () => {
+    if (isAndroid) {
+      location.href = playStoreUrl;
+      return;
+    }
     if(nativeView){location.href='pxguide://nearby/share';return;}
     if (navigator.share) {
       try {
