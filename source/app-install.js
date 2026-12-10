@@ -14,27 +14,57 @@
   const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
   const isTargetHost = location.hostname === targetHost;
 
-  const shareApp = async () => {
-    if (isAndroid) {
-      location.href = playStoreUrl;
-      return;
+  const copyLink = async url => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        return true;
+      } catch {}
     }
-    if(nativeView){location.href='pxguide://nearby/share';return;}
+    if (typeof document !== 'undefined' && document.body && typeof document.createElement === 'function') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch {}
+    }
+    return false;
+  };
+
+  const shareApp = async () => {
+    if (nativeView && !isAndroid) { location.href = 'pxguide://nearby/share'; return; }
+    const shareUrl = isAndroid ? playStoreUrl : appUrl;
+    const copied = isAndroid ? await copyLink(shareUrl) : false;
+
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'PX 가이드', url: appUrl });
+        const payload = isAndroid
+          ? { title: 'PX 가이드', text: 'PX 가이드 앱 설치 링크', url: shareUrl }
+          : { title: 'PX 가이드', url: shareUrl };
+        await navigator.share(payload);
         return;
       } catch (error) {
         if (error?.name === 'AbortError') return;
       }
     }
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(appUrl);
-      window.alert('앱 링크를 복사했습니다. 원하는 곳에 붙여넣어 전달해 주세요.');
-    } catch {
-      window.prompt('앱 링크를 복사해 전달해 주세요.', appUrl);
+
+    const finalCopied = copied || await copyLink(shareUrl);
+    if (finalCopied) {
+      window.alert(isAndroid
+        ? '구글플레이 앱 설치 링크를 복사했습니다. 원하는 SNS에 붙여넣어 전달해 주세요.'
+        : '앱 링크를 복사했습니다. 원하는 곳에 붙여넣어 전달해 주세요.');
+      return;
     }
+    window.prompt(isAndroid
+      ? '구글플레이 앱 설치 링크를 복사해 전달해 주세요.'
+      : '앱 링크를 복사해 전달해 주세요.', shareUrl);
   };
 
   const showGuide = message => {

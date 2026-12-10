@@ -37,6 +37,7 @@ function fixture({
   search = '',
   standalone = false,
   hasPrompt = false,
+  hasWebShare = true,
   userAgent = 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile'
 } = {}) {
   const button = new MockElement();
@@ -47,7 +48,11 @@ function fixture({
   const windowListeners = {};
   let currentHref = `https://${hostname}${pathname}${search}`;
   let replacedHref = null;
+  const sharedPayloads = [];
   const sharedUrls = [];
+  const copiedTexts = [];
+  const eventsOrder = [];
+  const alerts = [];
 
   const location = {
     hostname,
@@ -78,10 +83,26 @@ function fixture({
     },
     location,
     history,
+    alert: (msg) => { alerts.push(msg); },
+    prompt: (msg) => { alerts.push(msg); },
     navigator: {
       userAgent,
       standalone,
-      share: async (obj) => { sharedUrls.push(obj.url); },
+      clipboard: {
+        writeText: async (text) => {
+          copiedTexts.push(text);
+          eventsOrder.push('copy');
+        }
+      },
+      ...(hasWebShare
+        ? {
+            share: async (obj) => {
+              sharedPayloads.push(obj);
+              sharedUrls.push(obj.url);
+              eventsOrder.push('share');
+            }
+          }
+        : {}),
       serviceWorker: { register: async () => {} }
     }
   };
@@ -117,6 +138,10 @@ function fixture({
     location,
     get replacedHref() { return replacedHref; },
     sharedUrls,
+    sharedPayloads,
+    copiedTexts,
+    eventsOrder,
+    alerts,
     firePrompt: () => {
       let promptCalled = false;
       const event = {
@@ -167,13 +192,29 @@ test('redirect landing with install=1 cleans URL and opens guide or prompt', asy
   assert.equal(f.guide.open, true);
 });
 
-test('installed standalone app on Android opens Google Play Store link', async () => {
+test('installed standalone app on Android copies Play Store link then invokes SNS share sheet', async () => {
+  const playUrl = 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide';
   const f = fixture({ hostname: 'pxguide.honglabai.com', standalone: true });
   assert.equal(f.label.textContent, '앱 공유');
   f.button.click();
   await new Promise(r => setImmediate(r));
-  assert.equal(f.location.href, 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide');
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(f.copiedTexts, [playUrl]);
+  assert.deepEqual(f.sharedUrls, [playUrl]);
+  assert.deepEqual(f.eventsOrder, ['copy', 'share']);
+  assert.equal(f.location.href, 'https://pxguide.honglabai.com/');
+});
+
+test('installed standalone app on Android without Web Share copies Play Store link and alerts user', async () => {
+  const playUrl = 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide';
+  const f = fixture({ hostname: 'pxguide.honglabai.com', standalone: true, hasWebShare: false });
+  f.button.click();
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(f.copiedTexts, [playUrl]);
   assert.deepEqual(f.sharedUrls, []);
+  assert.equal(f.alerts.length, 1);
+  assert.match(f.alerts[0], /구글플레이 앱 설치 링크/);
 });
 
 test('installed standalone app on non-Android shares pxguide.honglabai.com link', async () => {
