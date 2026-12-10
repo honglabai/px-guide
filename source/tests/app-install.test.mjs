@@ -217,6 +217,24 @@ test('installed standalone app on Android without Web Share copies Play Store li
   assert.match(f.alerts[0], /구글플레이 앱 설치 링크/);
 });
 
+test('nearby Android native WebView copies Play Store link and triggers native share sheet', async () => {
+  const playUrl = 'https://play.google.com/store/apps/details?id=com.honglabai.pxguide';
+  const f = fixture({
+    hostname: 'pxguide.honglabai.com',
+    pathname: '/nearby/',
+    standalone: false,
+    hasWebShare: false,
+    userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile PXGuideNearby/1'
+  });
+  assert.equal(f.label.textContent, '앱 공유');
+  f.button.click();
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(f.copiedTexts, [playUrl]);
+  assert.equal(f.location.href, 'pxguide://nearby/share');
+  assert.equal(f.alerts.length, 0);
+});
+
 test('installed standalone app on non-Android shares pxguide.honglabai.com link', async () => {
   const f = fixture({
     hostname: 'pxguide.honglabai.com',

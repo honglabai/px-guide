@@ -39,8 +39,12 @@
   };
 
   const shareApp = async () => {
-    if (nativeView && !isAndroid) { location.href = 'pxguide://nearby/share'; return; }
     const shareUrl = isAndroid ? playStoreUrl : appUrl;
+    if (nativeView) {
+      if (isAndroid) await copyLink(shareUrl);
+      location.href = 'pxguide://nearby/share';
+      return;
+    }
     const copied = isAndroid ? await copyLink(shareUrl) : false;
 
     if (navigator.share) {
