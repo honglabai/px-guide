@@ -1,4 +1,5 @@
 import { supabase } from '../_supabase.js';
+import { shouldCountVisit } from './_filter.js';
 import crypto from 'node:crypto';
 
 const koreaDay = (date = new Date()) => new Date(date.getTime() + 9 * 3600000).toISOString().slice(0, 10);
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
   let visitor = null;
   let setCookieHeader = null;
 
-  if (req.method === 'POST') {
+  if (req.method === 'POST' && shouldCountVisit(req)) {
     const cookieHeader = req.headers.cookie || '';
     const cookieMatch = cookieHeader.match(/(?:^|;\s*)px_visitor=([a-f0-9-]{36})(?:;|$)/);
     visitor = cookieMatch?.[1] || crypto.randomUUID();
