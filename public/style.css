@@ -7,3 +7,12 @@ main>.px-month-ad+.section>.sort-bar{justify-content:flex-end;margin:0 0 6px;gap
 main>.px-month-ad+.section .monthly-archive ul{margin-bottom:0}
 main .home-coupang-ad [data-px-partner]{line-height:0}
 footer>p.px-notice{margin-top:8px;line-height:1.35;font-size:clamp(12px,3.55vw,13px);letter-spacing:-.025em;word-break:keep-all}
+
+/* Match the actual content grid, including the finder’s own inset. */
+main>.home-coupang-ad{width:100%;max-width:var(--site-width)!important;padding-inline:var(--site-gutter)!important;box-sizing:border-box}
+main>.px-finder-section{padding-inline:var(--site-gutter)}
+.home-coupang-ad [data-px-partner] a,.home-coupang-ad [data-px-partner] img{width:100%;height:auto}
+main>.px-month-ad{margin:6px auto 16px!important}
+main>.section:has(>.month-filter){padding-bottom:10px}
+main>.section:has(>.month-filter) .monthly-archive ul{margin-bottom:0}
+.month-filter .sort-bar select{width:0;flex:1 1 0%}
