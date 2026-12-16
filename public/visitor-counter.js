@@ -1,3 +1,4 @@
+(() => {const p=document.querySelector('footer>p');if(p?.textContent.trim()==="운영기관과 무관한 독립 안내 사이트입니다. 가격·재고·이용 조건은 매장 공지를 확인하세요."){p.classList.add('px-notice');p.replaceChildren('운영기관과 무관한 독립 안내 사이트입니다.',document.createElement('br'),'가격,재고,이용 조건은 매장 공지를 확인하세요')}})();
 (() => {
   const counter = document.querySelector('[data-visitor-count]');
   const total = document.querySelector('[data-visitor-total]');
