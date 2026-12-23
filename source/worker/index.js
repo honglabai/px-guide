@@ -37,7 +37,7 @@ export default {
     }
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
     if (!['GET', 'POST'].includes(request.method)) return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
-    if (request.method === 'POST' && (request.headers.get('sec-fetch-site') === 'cross-site' || (request.headers.get('origin') && ![url.origin, 'https://px-monthly-guide-2026.zeromorow.chatgpt.site'].includes(request.headers.get('origin'))))) return new Response(null, { status: 403, headers });
+    if (request.method === 'POST' && (request.headers.get('sec-fetch-site') === 'cross-site' || (request.headers.get('origin') && ![url.origin, 'https://pxguide.honglabai.com'].includes(request.headers.get('origin'))))) return new Response(null, { status: 403, headers });
     try {
       const day = koreaDay();
       if (request.method === 'POST') {

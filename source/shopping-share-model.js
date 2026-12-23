@@ -14,5 +14,5 @@ export function mergeSharedItems(existing,items,resolve=s=>s){
 export const formatWon=n=>Number.isFinite(n)?`${Math.round(n).toLocaleString('ko-KR')}원`:'가격 미등록';
 export function shoppingText(items){
  const sum=items.reduce((n,r)=>n+(Number.isFinite(r.pxPrice)?r.pxPrice*r.qty:0),0);
- return ['PX 구매목록',...items.map(r=>`☐ ${r.name} × ${r.qty}개 · ${formatWon(Number.isFinite(r.pxPrice)?r.pxPrice*r.qty:null)}`),`총 ${items.length}종 · ${items.reduce((n,r)=>n+r.qty,0)}개 · 전체 합계 ${formatWon(sum)}`,items.some(r=>!Number.isFinite(r.pxPrice))?'가격 미등록 상품은 합계에서 제외됩니다.':'','PX 가이드 https://pxguide.zeromorow.chatgpt.site/'].filter(Boolean).join('\n');
+ return ['PX 구매목록',...items.map(r=>`☐ ${r.name} × ${r.qty}개 · ${formatWon(Number.isFinite(r.pxPrice)?r.pxPrice*r.qty:null)}`),`총 ${items.length}종 · ${items.reduce((n,r)=>n+r.qty,0)}개 · 전체 합계 ${formatWon(sum)}`,items.some(r=>!Number.isFinite(r.pxPrice))?'가격 미등록 상품은 합계에서 제외됩니다.':'','PX 가이드 https://pxguide.honglabai.com/'].filter(Boolean).join('\n');
 }
