@@ -6,6 +6,22 @@ export function setupFinder(root,{geolocation=globalThis.navigator?.geolocation,
  const stores=[...root.querySelectorAll('[data-px-store]')].map(element=>({element,region:element.dataset.region,city:element.dataset.city,store_name:element.dataset.name,address:element.dataset.address,phone:element.dataset.phone,latitude:coordinate(element.dataset.latitude),longitude:coordinate(element.dataset.longitude)}));
  let position=null,updated='';
  const nativeView=/\bPXGuideNearby\/1\b/.test(globalThis.navigator?.userAgent||'');
+ // Use only first-party image bytes in the location WebView. No position is sent to the advertiser.
+ const fresh=root.querySelector('[data-px-fresh]');
+ if(fresh){
+  const wide=matchMedia('(min-width:760px)');
+  const desktop={"w":728,"h":90,"href":"https://link.coupang.com/a/jSAZqOifme","url":"https://ads-partners.coupang.com/banners/1074215?trackingCode=AF7639424&subId=&traceId=V0-301-371ae01f4226dec2-I1074215&w=728&h=90","local":"/images/home/rocket-fresh-1074215.jpg"};
+  const mobile={"w":320,"h":100,"href":"https://link.coupang.com/a/jSAZPfl6E8","url":"https://ads-partners.coupang.com/banners/1074217?trackingCode=AF7639424&subId=&traceId=V0-301-371ae01f4226dec2-I1074217&w=320&h=100","local":"/images/home/rocket-fresh-1074217.jpg"};
+  const link=fresh.querySelector('a'),image=link.querySelector('img');
+  function setCreative(){
+   const ad=wide.matches?desktop:mobile;
+   link.href=ad.href;link.target=nativeView?'_self':'_blank';
+   image.width=ad.w;image.height=ad.h;
+   image.onerror=()=>{image.onerror=null;if(!nativeView)image.src=ad.local;};
+   image.src=nativeView?ad.local:ad.url;
+  }
+  setCreative();wide.addEventListener('change',setCreative);
+ }
  const label=()=>position||nativeView?'현위치 갱신':'내 위치로 찾기';
  const busy=(text)=>{locate.disabled=true;locate.textContent='위치 확인 중';status.textContent=text;};
  const finish=()=>{locate.disabled=false;locate.textContent=label();};
@@ -23,7 +39,14 @@ export function setupFinder(root,{geolocation=globalThis.navigator?.geolocation,
    const distance=store.element.querySelector('[data-store-distance]');
    distance.hidden=!position;distance.textContent=position?distanceLabel(store.distance):'';
   }
-  list.append(...ordered.map(s=>s.element));
+  const children=ordered.map(s=>s.element);
+  if(fresh){
+   let shown=0;
+   const third=children.findIndex(card=>!card.hidden&&++shown===3);
+   fresh.hidden=third<0;
+   children.splice(third<0?children.length:third+1,0,fresh);
+  }
+  list.append(...children);
   count.textContent=`검색 결과 ${matches.size}곳 / 전체 ${stores.length}곳${position?' · 가까운 순':''}`;empty.hidden=matches.size>0;
  }
  function refresh(){
